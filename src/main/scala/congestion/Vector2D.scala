@@ -1,7 +1,7 @@
 package congestion
 
 
-//a 2D mathematical vector. //This class is based on the same-named class in Asteroids-example seen in chapter 19.3
+// a 2D mathematical vector. //This class is based on the same-named class in Asteroids-example seen in chapter 19.3
 
 case class Vector2D(x: Double, y: Double) {
 
@@ -9,7 +9,7 @@ case class Vector2D(x: Double, y: Double) {
   val angle  = math.atan2(y, x)
 
 
-  //create a new vector with a revised angle and scaled length
+  // create a new vector with a revised angle and scaled length
 
   def derive(angleOff: Double, lengthTimes: Double) = {
     val newLen   = length * lengthTimes
@@ -17,9 +17,28 @@ case class Vector2D(x: Double, y: Double) {
     Vector2D(math.cos(newAngle) * newLen, math.sin(newAngle) * newLen)
   }
 
-  //Add two vectors and return their sum vector
+  // Add two vectors and return their sum vector
 
   def + (other: Vector2D) = {
     Vector2D(x + other.x, y + other.y)
   }
+
+  def * (scale: Double): Vector2D = Vector2D(x * scale, y * scale)
+
+  // Returns a new normalized unit vector
+
+  def normalize: Vector2D = Vector2D(this.x / this.length, this.y / this.length)
+
+  // makes sure that the given vector's length won't exceed the given limit
+
+  def truncate(maxLength: Double) = {
+    if (this.length > maxLength)  // if true -> normalize the given vector and then scale it by maxLength (that's how the orientation is conserved!)
+      this.normalize * maxLength
+    else
+      this
+
+}
+
+// The companion object could be implented here but that doesn't seem necessary (for now)
+
 }
