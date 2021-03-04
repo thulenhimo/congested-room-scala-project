@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ScalaCompilerConfiguration">
+    <parameters>
+      <parameter value="-Xmax-classfile-name" />
+      <parameter value="78" />
+    </parameters>
+    <profile name="sbt 1" modules="CongestionSimulator,congestionsimulator" />
+  </component>
+</project>
