@@ -25,6 +25,8 @@ case class Vector2D(x: Double, y: Double) {
 
   def * (scale: Double): Vector2D = Vector2D(x * scale, y * scale)
 
+  def / (scale: Double): Vector2D = Vector2D(x / scale, y / scale)
+
   // Returns a new normalized unit vector
 
   def normalize: Vector2D = Vector2D(this.x / this.length, this.y / this.length)
