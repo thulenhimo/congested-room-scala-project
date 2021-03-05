@@ -1,0 +1,47 @@
+[debug] [zinc] IncrementalCompile -----------
+[debug] IncrementalCompile.incrementalCompile
+[debug] previous = Stamps for: 7 products, 5 sources, 1 libraries
+[debug] current source = Set(${BASE}/src/main/scala/congestion/Simulation.scala, ${BASE}/src/main/scala/congestion/Vector2D.scala, ${BASE}/src/main/scala/congestion/Main.scala, ${BASE}/src/main/scala/congestion/Area.scala, ${BASE}/src/main/scala/congestion/Individual.scala)
+[debug] > initialChanges = InitialChanges(Changes(added = Set(), removed = Set(), changed = Set(${BASE}/src/main/scala/congestion/Main.scala), unmodified = ...),Set(),Set(),API Changes: Set())
+[debug] 
+[debug] Initial source changes:
+[debug] 	removed: Set()
+[debug] 	added: Set()
+[debug] 	modified: Set(${BASE}/src/main/scala/congestion/Main.scala)
+[debug] Invalidated products: Set()
+[debug] External API changes: API Changes: Set()
+[debug] Modified binary dependencies: Set()
+[debug] Initial directly invalidated classes: Set(congestion.Main)
+[debug] Sources indirectly invalidated by:
+[debug] 	product: Set()
+[debug] 	binary dep: Set()
+[debug] 	external source: Set()
+[debug] All initially invalidated classes: Set(congestion.Main)
+[debug] All initially invalidated sources:Set(${BASE}/src/main/scala/congestion/Main.scala)
+[debug] Initial set of included nodes: congestion.Main
+[debug] compilation cycle 1
+[info] compiling 1 Scala source to C:\Users\ilkka\IdeaProjects\CongestionSimulator\target\scala-2.13\classes ...
+[debug] Getting org.scala-sbt:compiler-bridge_2.13:1.4.4:compile for Scala 2.13.5
+[debug] [zinc] Running cached compiler 78d6af7c for Scala compiler version 2.13.5
+[debug] [zinc] The Scala compiler is invoked with:
+[debug] 	-bootclasspath
+[debug] 	C:\Users\ilkka\IdeaProjects\CongestionSimulator\null\Coursier\cache\v1\https\repo1.maven.org\maven2\org\scala-lang\scala-library\2.13.5\scala-library-2.13.5.jar
+[debug] 	-classpath
+[debug] 	C:\Users\ilkka\IdeaProjects\CongestionSimulator\target\scala-2.13\classes
+[debug] Invalidating (transitively) by inheritance from congestion.Main...
+[debug] Initial set of included nodes: congestion.Main
+[debug] Invalidated by transitive inheritance dependency: Set(congestion.Main)
+[debug] Change NamesChange(congestion.Main,ModifiedNames(changes = UsedName(finalize,[Default]))) invalidates 1 classes due to The congestion.Main has the following regular definitions changed:
+[debug] 	UsedName(finalize,[Default]).
+[debug]   > by transitive inheritance: Set(congestion.Main)
+[debug]   > 
+[debug]   > 
+[debug]         
+[debug] New invalidations:
+[debug] Initial set of included nodes: 
+[debug] Previously invalidated, but (transitively) depend on new invalidations:
+[debug] Final step, transitive dependencies:
+[debug] 	Set()
+[debug] No classes were invalidated.
+[debug] Scala compilation took 0.2160942 s
+[info] done compiling
