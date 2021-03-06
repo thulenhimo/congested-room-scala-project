@@ -1,9 +1,48 @@
 package congestion
 
 import scala.swing._
+import java.awt.{Color, Graphics2D}
 
-object Main extends App {
+object Main extends SimpleSwingApplication {
  //run the app with GUI here
+
+  // Dimensions for the main frame
+  val width = 1000
+  val height = 600
+
+  def top = new MainFrame {
+
+    title = "Congestion Simulator"
+
+    resizable = false
+
+    // Dimensions that the layout manager can follow if necessary
+    minimumSize = new Dimension(width, height)
+    preferredSize = new Dimension(width, height)
+    maximumSize = new Dimension(width, height)
+
+    // Background for the whole simulator
+    val ground = new Panel {
+
+      // Draw our own graphics by overridinf this method
+      override def paintComponent(g: Graphics2D) = {
+
+        // Background color
+        g.setColor(new Color(250, 224, 132))
+        // draw the background with the wanted color
+        g.fillRect(0, 0, width, height)
+
+
+      }
+
+    }
+
+    contents = ground
+
+
+
+  }
+
 
 
 
