@@ -1,5 +1,10 @@
 package congestion
 
+import java.awt.Graphics2D
+import javax.imageio.ImageIO
+import java.io.File
+
+
 // Individual describes one person/vehicle
 
 class Individual(val mass: Double, var position: Vector2D, var velocity: Vector2D, val maxForce: Double,
@@ -12,6 +17,15 @@ class Individual(val mass: Double, var position: Vector2D, var velocity: Vector2
     val acceleration = finalForce / mass
     this.velocity = (velocity + acceleration).truncate(maxSpeed)
     this.position = position + velocity
+  }
+
+  // Draw an image (png pic of a triangle) of an individual
+  def draw(g: Graphics2D) = {
+    val pic = ImageIO.read(new File("src/main/resources/triangle_scaled.png"))
+
+    // *FOR TESTING* println(pic)
+
+    //g.drawImage(pic, position.x, position.y, null)
   }
 
 }
