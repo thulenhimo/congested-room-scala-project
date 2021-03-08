@@ -3,3 +3,9 @@
 bin/
 project/
 target/
+# intellij idea
+*.log
+*.iml
+*.ipr
+*.iws
+.idea
