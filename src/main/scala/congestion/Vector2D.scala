@@ -17,11 +17,11 @@ case class Vector2D(x: Double, y: Double) {
     Vector2D(math.cos(newAngle) * newLen, math.sin(newAngle) * newLen)
   }
 
-  // Add two vectors and return their sum vector
+  // Here's some simple basic operations with vectors
 
-  def + (other: Vector2D) = {
-    Vector2D(x + other.x, y + other.y)
-  }
+  def + (other: Vector2D) = Vector2D(x + other.x, y + other.y)
+
+  def - (other: Vector2D) = Vector2D(x - other.x, y - other.y)
 
   def * (scale: Double): Vector2D = Vector2D(x * scale, y * scale)
 
