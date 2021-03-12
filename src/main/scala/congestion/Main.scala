@@ -32,6 +32,8 @@ object Main extends SimpleSwingApplication {
         // draw the background with the wanted color
         g.fillRect(0, 0, width, height)
 
+        val testIndividual = new Individual(100, Vector2D(100, 100), Vector2D(0.5, 0), 20, 20, Vector2D(5, 5)) // Implement Vector2D object so that we can try to draw it here
+        testIndividual.draw(g) // Draw a picture of an individual --> SUCCESS
 
       }
 

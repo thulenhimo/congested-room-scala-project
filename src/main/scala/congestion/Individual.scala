@@ -25,7 +25,7 @@ class Individual(val mass: Double, var position: Vector2D, var velocity: Vector2
 
     // *FOR TESTING* println(pic)
 
-    //g.drawImage(pic, position.x, position.y, null)
+    g.drawImage(pic, position.x.round.toInt, position.y.round.toInt, null) // The coordinates are now rounded to nearest integer which of course makes this a tiny bit inaccurate....
   }
 
 }
