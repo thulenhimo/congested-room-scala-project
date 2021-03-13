@@ -1,6 +1,6 @@
 package congestion
 
-import java.awt.Graphics2D
+import java.awt.{Graphics2D, Image}
 import javax.imageio.ImageIO
 import java.io.File
 
@@ -21,11 +21,13 @@ class Individual(val mass: Double, var position: Vector2D, var velocity: Vector2
 
   // Draw an image (png pic of a triangle) of an individual
   def draw(g: Graphics2D) = {
-    val pic = ImageIO.read(new File("src/main/resources/triangle_scaled.png"))
+    val pic = ImageIO.read(new File("src/main/resources/triangle_scaled.png")) // The image should be scaled somehow (also the mass of an individual could maby affect the scaling size?)
+    val scaledTriangle = pic.getScaledInstance(30, 54, Image.SCALE_SMOOTH) // Scale the image here --> the mass could affect this!
+
 
     // *FOR TESTING* println(pic)
 
-    g.drawImage(pic, position.x.round.toInt, position.y.round.toInt, null) // The coordinates are now rounded to nearest integer which of course makes this a tiny bit inaccurate....
+    g.drawImage(scaledTriangle, position.x.round.toInt, position.y.round.toInt, null) // The coordinates are now rounded to nearest integer which of course makes this a tiny bit inaccurate....
   }
 
 }

@@ -3,6 +3,7 @@ package congestion
 import scala.swing._
 import java.awt.{Color, Graphics2D}
 import java.awt.event.ActionListener
+import scala.util.Random // this is here to test the animation with random steering forces
 
 object Main extends SimpleSwingApplication {
  //run the app with GUI here
@@ -50,7 +51,7 @@ object Main extends SimpleSwingApplication {
 
     val listener = new ActionListener(){
       def actionPerformed(e : java.awt.event.ActionEvent) = {
-        testIndividual.steer(Vector2D(1, 0)) // Steers the individual to the left with the force of 1
+        testIndividual.steer(Vector2D(Random.nextInt()/10, Random.nextInt()/10)) // Test the animation with random steering forces
         ground.repaint()
       }
     }
