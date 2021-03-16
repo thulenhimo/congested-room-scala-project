@@ -38,8 +38,9 @@ case class Vector2D(x: Double, y: Double) {
       this.normalize * maxLength
     else
       this
-
 }
+
+  def angleDegrees = math.toDegrees(angle)
 
 // The companion object could be implented here but that doesn't seem necessary (for now)
 
