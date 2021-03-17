@@ -36,8 +36,7 @@ object Main extends SimpleSwingApplication {
         // draw the background with the wanted color
         g.fillRect(0, 0, width, height)
 
-
-        testIndividual.draw(g) // Draw a picture of an individual --> SUCCESS
+        testIndividual.draw(g) // TEST: Draw a picture of an individual --> SUCCESS
 
       }
 
@@ -51,15 +50,16 @@ object Main extends SimpleSwingApplication {
 
     val listener = new ActionListener(){
       def actionPerformed(e : java.awt.event.ActionEvent) = {
-        testIndividual.steer(Vector2D(Random.nextInt()/10, Random.nextInt()/10)) // Test the animation with random steering forces
+        testIndividual.steer(Vector2D(Random.nextInt()/10, Random.nextInt()/10)) // TEST: the animation with random steering forces
+        //testIndividual.steer(Vector2D(-1, -1)) // TEST: animation when moving to a certain direction
         ground.repaint()
       }
     }
 
-    // Timer sends ActionEvent to ActionListener every 6ms,
+    // Timer sends ActionEvent to ActionListener every 50ms,
     // when the individual moves forward and the screen is redrawn.
     // This code therefore allows animation
-    val timer = new javax.swing.Timer(6, listener)
+    val timer = new javax.swing.Timer(50, listener)
     timer.start()
 
 
