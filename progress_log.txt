@@ -1,0 +1,21 @@
+17.3.2021
+
+- I have added almost all the classes/objects mentioned in my technical plan (UML class diagram). Comparing to the technical plan,
+  the only ones that are missing are; WallElement, Orientation and a companion object to Vector2D (Orientation and the comp. obj. even might not be needed.)
+  I've been focusing a lot with the three "critical" components: Vector2D, Individual and Main
+
+- So far I've managed to test pretty much every method/function I've implemented (successfully). First I implemented some simple features to the Vector2D and
+  managed to test them in REPL successfully. After that, I started focusing on the GUI because I realized that the behaviour of the Individual (thus its Vector2Ds also)
+  could be easily tested by "bare eyes" by looking at the GUI. I added some simple animation functions to the GUI and to the Individual and tested them successfully.
+
+- The most difficult errors so far have happened  with the animating the movement of an individual... Especially with the feature that makes the pic of an individual
+  rotate according to its velocity (still learning with the java awt!). But fortunately, I managed to make the pic rotate correctly --> which should make the debugging/testing
+  a lot easier now on!
+
+- Workload used during this time period (roughly): 20h (most of this spent with reading docs for example about java awt and swing)
+
+- I would say that I'm a bit behind of what I scheduled but there's propably going to be more time to spend with this in the next time period (until 31.3)!
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+31.3.2021
