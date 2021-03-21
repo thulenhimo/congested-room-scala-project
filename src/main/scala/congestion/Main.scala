@@ -5,6 +5,8 @@ import java.awt.{Color, Graphics2D}
 import java.awt.event.ActionListener
 import scala.util.Random // this is here to test the animation with random steering forces
 
+// TODO: NOTE! THIS MAIN CLASS HAS BEEN USED FOR TESTING FOR NOW! ULTIMATELY WILL MOVE THE IMPLEMENTATION OF THE SIMULATION TO THE SIMULATION CLASS!
+
 object Main extends SimpleSwingApplication {
  //run the app with GUI here
 
@@ -23,7 +25,9 @@ object Main extends SimpleSwingApplication {
     preferredSize = new Dimension(width, height)
     maximumSize = new Dimension(width, height)
 
-    val testIndividual = new Individual(100, Vector2D(100, 100), Vector2D(0.5, 0), 20, 20, Vector2D(5, 5)) // Implement Vector2D object so that we can try to draw/animate it
+    val testIndividual = new Individual(100, Vector2D(100, 100), Vector2D(5, -5), 10, 4, Vector2D(5, 5)) // Implement Vector2D object so that we can try to draw/animate it
+
+    val testTarget = new Vector2D(500, 300) // test the seeking function of an individual with this target point
 
     // Background for the whole simulator
     val ground = new Panel {
@@ -35,8 +39,12 @@ object Main extends SimpleSwingApplication {
         g.setColor(new Color(250, 224, 132))
         // draw the background with the wanted color
         g.fillRect(0, 0, width, height)
+        // Set color that the test target point is drawn with
+        g.setColor(Color.RED)
+        // Draw the test target point
+        g.fillRect(testTarget.x.round.toInt, testTarget.y.round.toInt, 5, 5)
 
-        testIndividual.draw(g) // TEST: Draw a picture of an individual --> SUCCESS
+        testIndividual.draw(g) // Draw a picture of an individual --> SUCCESS
 
       }
 
@@ -50,7 +58,8 @@ object Main extends SimpleSwingApplication {
 
     val listener = new ActionListener(){
       def actionPerformed(e : java.awt.event.ActionEvent) = {
-        testIndividual.steer(Vector2D(Random.nextInt()/10, Random.nextInt()/10)) // TEST: the animation with random steering forces
+        testIndividual.steer(testIndividual.seek(testTarget))
+        //testIndividual.steer(Vector2D(Random.nextInt()/10, Random.nextInt()/10)) // TEST: the animation with random steering forces
         //testIndividual.steer(Vector2D(-1, -1)) // TEST: animation when moving to a certain direction
         ground.repaint()
       }

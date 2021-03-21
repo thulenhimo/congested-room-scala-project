@@ -19,13 +19,19 @@ class Individual(val mass: Double, var position: Vector2D, var velocity: Vector2
     this.position = position + velocity
   }
 
-  val pic = ImageIO.read(new File("src/main/resources/triangle_scaled.png")) // The image should be scaled somehow (also the mass of an individual could maby affect the scaling size?)
+  def seek(targetPos: Vector2D): Vector2D = {
+    val desiredVelocity =  (targetPos - this.position) * maxSpeed // if (this.position.length > targetPos.length) (this.position - targetPos).normalize * maxSpeed else (targetPos - this.position) * maxSpeed
+    val steeringDirection = desiredVelocity - this.velocity
+    steeringDirection
+  }
+
+  val pic = ImageIO.read(new File("src/main/resources/small_triangle_icon_centered.png")) // The image should be scaled somehow (also the mass of an individual could maby affect the scaling size?)
 
   // Draw an image (it's png pic of a triangle) of an individual
   def draw(g: Graphics2D) = {
 
-    val picWidth = 30
-    val picHeight = 54
+    val picWidth = pic.getWidth(null)
+    val picHeight = pic.getHeight(null)
     val scaledTriangle = pic.getScaledInstance(picWidth, picHeight, Image.SCALE_SMOOTH) // Scale the image here --> the mass could affect this! (Still, let's not make that happen yet!)
 
 
@@ -58,6 +64,6 @@ class Individual(val mass: Double, var position: Vector2D, var velocity: Vector2
     g.rotate(rotation, this.position.x, this.position.y)
     g.drawImage(scaledTriangle, position.x.round.toInt - scaledTriangle.getWidth(null) / 2, position.y.round.toInt - scaledTriangle.getHeight(null) / 2, null) // The coordinates are now rounded to nearest integer which of course makes this a tiny bit inaccurate....
                                                                                                                                                                // Also the coordinates are given so that the picture would land on right place --> Maby there's more neat way of doing this? idk...
-  }
+  }                                                                                                                                                            // Doesn't land precisly on right spot --> can be seen when using seek method!
 
 }
