@@ -44,6 +44,9 @@ object Main extends SimpleSwingApplication {
         // Draw the test target point
         g.fillRect(testTarget.x.round.toInt, testTarget.y.round.toInt, 5, 5)
 
+        // Quick testing of drawing the whole simulation room --> Some minor missalignment with placing the room in the middle of the space? but afterall works fine enough!
+        new Simulation(width, height, width - 100, height - 100, 50, 1).draw(g)
+
         testIndividual.draw(g) // Draw a picture of an individual --> SUCCESS
 
       }
@@ -68,7 +71,7 @@ object Main extends SimpleSwingApplication {
     // Timer sends ActionEvent to ActionListener every 50ms,
     // when the individual moves forward and the screen is redrawn.
     // This code therefore allows animation
-    val timer = new javax.swing.Timer(50, listener)
+    val timer = new javax.swing.Timer(20, listener)
     timer.start()
 
 
