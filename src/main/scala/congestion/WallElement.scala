@@ -58,7 +58,7 @@ class LefWall(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: Int) ext
 }
 
 // This is the wall with the target door
-class RightWallDoor(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: Int, door: TargetDoor)
+class RightWallDoor(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: Int, door: TargetPoint)
   extends WallElement(oneTip, otherTip, width, height) {
 
   def draw(g: Graphics2D) = {
