@@ -7,8 +7,8 @@ import java.io.File
 
 // Individual describes one person/vehicle
 
-class Individual(val mass: Double, var position: Vector2D, var velocity: Vector2D, val maxForce: Double,
-                 val maxSpeed: Double, var orientation: Vector2D) {
+class Individual(val area: Area, val mass: Double, var position: Vector2D, var velocity: Vector2D, val maxForce: Double,
+                 val maxSpeed: Double/*, var orientation: Vector2D*/) {
   // orientation is Vector2D but making a subclass from vector2D for it _might_ come handy in some point
 
   // Steers the individual according to the given steering force -> this is bound to be called at every timestep taken
@@ -24,6 +24,14 @@ class Individual(val mass: Double, var position: Vector2D, var velocity: Vector2
     val steeringDirection = desiredVelocity - this.velocity
     steeringDirection
   }
+
+  // Do all the needed acts in individual's steering logic here! (For now, this means just the seeking function)
+  def act() = {
+    this.steer(this.seek(area.targetPoint.targetPos))
+  }
+
+
+
 
   val pic = ImageIO.read(new File("src/main/resources/small_triangle_icon_centered.png")) // The image should be scaled somehow (also the mass of an individual could maby affect the scaling size?)
 
