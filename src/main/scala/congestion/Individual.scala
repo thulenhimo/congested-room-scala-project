@@ -25,9 +25,21 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     steeringDirection
   }
 
-  // Do all the needed acts in individual's steering logic here! (For now, this means just the seeking function)
+  def seekAndArrive(targetPos: Vector2D): Vector2D = {
+    val slowingDistance = 600
+    val targetOffset = targetPos - this.position
+    val distance = targetOffset.length
+    val ramped_speed = maxSpeed * (distance / slowingDistance)
+    val clippedSpeed = math.min(ramped_speed, maxSpeed)
+    val desiredVelocity = targetOffset * (clippedSpeed / distance)
+    val steering = desiredVelocity - this.velocity
+    steering
+  }
+
+  // Do all the needed acts in individual's steering logic here! (For now, this means just the seeking/arrival function)
   def act() = {
-    this.steer(this.seek(area.targetPoint.targetPos))
+    //this.steer(this.seek(area.targetPoint.targetPos))
+    this.steer(this.seekAndArrive(area.targetPoint.targetPos))
   }
 
 
