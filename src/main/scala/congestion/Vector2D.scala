@@ -1,5 +1,7 @@
 package congestion
 
+import scala.util.Random
+
 
 // a 2D mathematical vector. //This class is based on the same-named class in Asteroids-example seen in chapter 19.3
 
@@ -43,5 +45,17 @@ case class Vector2D(x: Double, y: Double) {
   def angleDegrees = math.toDegrees(angle)
 
 // The companion object could be implented here but that doesn't seem necessary (for now)
+
+}
+
+object Vector2D {
+
+  def nullVector = Vector2D(0, 0)
+
+  def randVector(maxLength: Int) = {
+    val x = Random.nextInt
+    val y = Random.nextInt
+    new Vector2D(x, y).truncate(maxLength)
+  }
 
 }
