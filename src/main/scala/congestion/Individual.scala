@@ -11,6 +11,11 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
                  val maxSpeed: Double/*, var orientation: Vector2D*/) {
   // orientation is Vector2D but making a subclass from vector2D for it _might_ come handy in some point
 
+  val pic = ImageIO.read(new File("src/main/resources/small_triangle_icon_centered.png")) // The image should be scaled somehow (also the mass of an individual could maby affect the scaling size?)
+
+  // This bounding sphere comes useful in obstacle/collision avoidance
+  private val sphereRadius = math.max(pic.getWidth, pic.getHeight) + 10
+
   // Steers the individual according to the given steering force -> this is bound to be called at every timestep taken
   def steer(steeringDirection: Vector2D) = {
     val finalForce = steeringDirection.truncate(maxForce) //make sure that the steering of an individual is within the limits
@@ -36,22 +41,31 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     steering
   }
 
+  // Returns a steering force vector that brakes the individual with the maximum force
+  def fullBraking() = {
+    val normalizedVelocity = this.velocity.normalize
+    val braking = Vector2D.nullVector - (normalizedVelocity * maxForce) // this is now a force vector to the opposite direction from the velocity.. its length is equal to the maxForce
+    braking
+  }
+
+  // counts the distance that it takes to an individual to stop
+  def distanceToFullBrake = (mass * velocity.length * velocity.length) / (2 * maxForce) // From conservation of energy --> Work = Kinetic Energy
+
   // Do all the needed acts in individual's steering logic here! (For now, this means just the seeking/arrival function)
   def act() = {
     //this.steer(this.seek(area.targetPoint.targetPos))
-    this.steer(this.seekAndArrive(area.targetPoint.targetPos))
+    //this.steer(this.seekAndArrive(area.targetPoint.targetPos))
+    this.steer(this.fullBraking())
   }
 
 
 
 
-  val pic = ImageIO.read(new File("src/main/resources/small_triangle_icon_centered.png")) // The image should be scaled somehow (also the mass of an individual could maby affect the scaling size?)
-
   // Draw an image (it's png pic of a triangle) of an individual
   def draw(g: Graphics2D) = {
 
-    val picWidth = pic.getWidth(null)
-    val picHeight = pic.getHeight(null)
+    val picWidth = pic.getWidth
+    val picHeight = pic.getHeight
     val scaledTriangle = pic.getScaledInstance(picWidth, picHeight, Image.SCALE_SMOOTH) // Scale the image here --> the mass could affect this! (Still, let's not make that happen yet!)
 
 
