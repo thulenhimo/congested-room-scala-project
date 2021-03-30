@@ -25,6 +25,13 @@ class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
     new Vector2D(x, y)
   }
 
+  // returns a position vector in the middle of the room
+  def centerPos: Vector2D = {
+    val x = (rightWallX - leftWallX) * 1/2
+    val y = (lowerWallY - upperWallY) * 1/2
+    new Vector2D(x, y)
+  }
+
 
   // Draws the walls and of course one wall has the door so that's drawn too (as a hole in a wall)
   def draw(g: Graphics2D) = walls.foreach( _.draw(g) )
