@@ -46,7 +46,7 @@ class BottomWall(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: Int) 
 
 }
 
-class LefWall(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: Int) extends WallElement(oneTip, otherTip, width, height) {
+class LeftWall(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: Int) extends WallElement(oneTip, otherTip, width, height) {
 
   def draw(g: Graphics2D) = {
     // Set color elsewhere?? So we don't have to repeat it in every draw of a wall
