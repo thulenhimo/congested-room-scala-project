@@ -18,6 +18,67 @@ class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
 
   def lowerWallY = yBounds.max
 
+  // returns true if given position "pos" is inside the room
+  def inBounds(pos: Vector2D): Boolean = {
+    pos.x > leftWallX && pos.x < rightWallX && pos.y > upperWallY && pos.y < lowerWallY
+  }
+
+  //def isWallLine(pos: Vector2D) = xBounds.contains(pos.x) || yBounds.contains(pos.y)
+
+
+  // This is ment to use only when extrapolated position is out of boundaries (this ofc makes this method a bit clumsy but let's keep this this way for now at least)
+  def nearestWallPointWithOffset(extrapolatedPos: Vector2D, offset: Int): Vector2D = {
+    val x = extrapolatedPos.x
+    val y = extrapolatedPos.y
+    if (x <= leftWallX) {
+      val difference = leftWallX - x
+      Vector2D(x + difference + offset, y)
+    }
+    else if (x >= rightWallX) {
+      val difference = x - rightWallX
+      Vector2D(x - difference - offset, y)
+    }
+    else if (y <= upperWallY) {
+      val difference = upperWallY - y
+      Vector2D(x, y + difference + offset)
+    }
+    else if (y >= lowerWallY) {
+      val difference = y - lowerWallY
+      Vector2D(x, y - difference - offset)
+    }
+    else
+      targetPoint.targetPos // else return the targetpoint because this method was called for no reason
+  }
+
+  /*def leftWall = walls.filter( _.isInstanceOf[LeftWall] )(0)
+
+  def rightWall = walls.filter( _.isInstanceOf[RightWallDoor] )(0)
+
+  def topWall = walls.filter( _.isInstanceOf[TopWall] )(0)
+
+  def bottomWall = walls.filter( _.isInstanceOf[BottomWall] )(0)
+*/
+
+
+  /*
+  // Tää seinien kanssa pelleily nyt tosi kömpelöä!
+  def intersectsWithWall(extrapolatePos: Vector2D): WallElement = {
+    val x = extrapolatePos.x
+    val y = extrapolatePos.y
+    if (x <= leftWallX)
+      leftWall
+    else if (y <= upperWallY)
+      topWall
+    else if (y >= lowerWallY)
+      bottomWall
+    else
+      rightWall
+    //val sides = walls.filter( _.isVertical)
+    //val horizontals = walls.filter( _.isHorizontal )
+    // TODO tarvitaanko enää näitä??
+    //new TopWall(Vector2D.nullVector, Vector2D.nullVector, 1, 1)
+  }*/
+
   // returns a random position (Vector2D) that's inside the room
   def randomPos: Vector2D = {
     val x = leftWallX.round.toInt + 10 + Random.nextInt(rightWallX.round.toInt - leftWallX.round.toInt - 9) // keep at least a distance of 10 from the walls!
