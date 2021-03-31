@@ -19,3 +19,25 @@
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 31.3.2021
+
+- Finally, I have added the classes/objects WallElement (with subclasses for each wall of the room), and the companion object Vector2D. I've also a lot of stuff to the classes Area,
+  TargetPoint (initially TargetDoor), and Simulation (at the last the checkpoint these were pretty much empty if I recall right). A lot has happened since the last cehckpoint...
+  I've added walls to the simulation (with graphics). The Individual class has a lot of new features. An Individual now knows how to seek towards a specific target point,
+  and how to stop at this point (with braking). It also knows how to avoid walls (altough this feature still seems a bit clumsy in the GUI). I'm thinking of removing
+  the object SteeringBehaviours since it seems more natural to me that the steering methods are within Individual.scala.
+
+- So far I've successfully tested the methods that take a part with individual's steering behaviours. The testing has mainly happened with the GUI, REPL, and with the debugger (IntelliJ).
+  I'm planning on implementing some unit tests that would come handy. I'll try to have some unit tests to present at the next check point.
+
+- There's been a lot of troubles with the Individual's wall avoidance which still seems a bit clumsy to me (altough it gets the job done now). I also noticed that
+  my implementation for rotating the picture of and individual (according to its orientation/velocity vector) won't act right when there's more than one individual.
+  This problem probably has something to do with the Graphics2D.rotation and transformations. This means that I'll still have to get more acquainted with the relevant Java libraries...
+  Also, the WallElement's subclasses (one for each wall) seem a bit clumsy decision for me, but I'll probably have to keep them that way since I can't figure out any better way.
+
+- Workload used during this time period (roughly): 15h (have been busy)
+
+-  I would say that my progress at this point is almost as planned (technical plan)
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+14.4.2021
