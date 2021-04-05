@@ -163,14 +163,14 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
 
     val rotation = rotationToDirection(this.velocity)
     latestRotation = rotation
-    //val oldTransform = g.getTransform()
+    val oldTransform = g.getTransform()
 
     //g.translate(this.position.x, this.position.y)
     g.rotate(rotation, this.position.x, this.position.y)
     g.drawImage(scaledTriangle, position.x.round.toInt - scaledTriangle.getWidth(null) / 2, position.y.round.toInt - scaledTriangle.getHeight(null) / 2, null) // The coordinates are now rounded to nearest integer which of course makes this a tiny bit inaccurate....
                                                                                                                                                                // Also the coordinates are given so that the picture would land on right place --> Maby there's more neat way of doing this? idk...
                                                                                                                                                               // Doesn't land precisly on right spot --> can be seen when using seek method!
-    //g.setTransform(oldTransform)
+    g.setTransform(oldTransform)
   }
 
 }
