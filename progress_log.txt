@@ -38,6 +38,8 @@
 
 -  I would say that my progress at this point is almost as planned (technical plan)
 
+(5.4. UPDATE: Fixed the problem with individual's rotation)
+
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 14.4.2021
