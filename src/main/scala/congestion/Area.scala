@@ -2,8 +2,19 @@ package congestion
 
 import java.awt.Graphics2D
 import scala.util.Random
+import scala.collection.mutable.Buffer
 
 class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
+
+  var individuals: Option[Buffer[Individual]] = None
+
+  def addIndividual(ind: Individual) = {
+    if (individuals.isDefined) {
+      individuals.get += ind
+    }
+    else
+      individuals = Some(Buffer(ind))
+  }
 
   // Returns the room's x-coordinate "borders" (sidewalls of the room!)
   private def xBounds = walls.filter( _.isVertical ).map( _.oneTipPos.x )
@@ -18,9 +29,20 @@ class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
 
   def lowerWallY = yBounds.max
 
-  // returns true if given position "pos" is inside the room
+  def betweenDoorway(pos: Vector2D): Boolean = {
+    val shouldBeDoorWall = walls.filter(_.isInstanceOf[RightWallDoor])
+    shouldBeDoorWall match {
+      case Array(w: RightWallDoor) => {
+        w.betweenDoor(pos)
+      }
+      case _ => false
+    }
+
+  }
+
+  // returns true if given position "pos" is inside the room //Todo: This should later on allow one to be inbetween the exit door
   def inBounds(pos: Vector2D): Boolean = {
-    pos.x > leftWallX && pos.x < rightWallX && pos.y > upperWallY && pos.y < lowerWallY
+    pos.x > leftWallX && pos.x < rightWallX && pos.y > upperWallY && pos.y < lowerWallY || betweenDoorway(pos)
   }
 
   //def isWallLine(pos: Vector2D) = xBounds.contains(pos.x) || yBounds.contains(pos.y)
