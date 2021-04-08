@@ -61,14 +61,19 @@ class LeftWall(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: Int) ex
 class RightWallDoor(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: Int, door: TargetPoint)
   extends WallElement(oneTip, otherTip, width, height) {
 
+    private val doorUpperEdge = door.edgesPos.minBy( _.y )
+    private val doorLowerEdge = door.edgesPos.maxBy( _.y )
+
   def draw(g: Graphics2D) = {
     // Set color elsewhere?? So we don't have to repeat it in every draw of a wall
     g.setColor(Color.lightGray)
     val wallPos = this.tipCloserOrigo
-    val doorUpperEdge = door.edgesPos.minBy( _.y )
-    val doorLowerEdge = door.edgesPos.maxBy( _.y )
     g.fillRect(wallPos.x.round.toInt, wallPos.y.round.toInt, width, (doorUpperEdge.y - wallPos.y).round.toInt)
     g.fillRect(doorLowerEdge.x.round.toInt, doorLowerEdge.y.round.toInt , width, (height - (doorLowerEdge.y - wallPos.y)).round.toInt)
+  }
+
+  def betweenDoor(pos: Vector2D): Boolean = {
+    pos.y >= doorUpperEdge.y && pos.y <= doorLowerEdge.y && pos.x >= door.targetPos.x
   }
 
 }
