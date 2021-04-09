@@ -1,8 +1,12 @@
 package congestion
 
 import scala.swing._
-import java.awt.{Color, Graphics2D}
+import java.awt.{Color, ComponentOrientation, Graphics2D}
 import java.awt.event.ActionListener
+import javax.swing.UIManager
+import scala.collection.mutable.HashMap
+import scala.swing.event.ButtonClicked
+import javax.swing.JSlider
 import scala.util.Random // this is here to test the animation with random steering forces
 
 // GUI for the simulation
@@ -10,10 +14,28 @@ object Main extends SimpleSwingApplication {
  //run the app with GUI here
 
   // Dimensions for the main frame
-  val width = 1000
-  val height = 600
+  val width = 1250
+  val height = 650
+
+  val spaceWidth = 900
+  val spaceHeight = 500
+
+  val roomWidth = 800
+  val roomHeight = 400
+
+  // Defaults
+  val individualMinSpeed = 1
+  val individualMaxSpeed = 100
+  val minTimestepFreq = 20 // ms
+  val maxTimestepFreq = 1000 // ms
+
+  UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName)
+
+  // flag that tells us if we want't the simulation to run (we can run/pause the simulation with this)
+  var running = false
 
   def top = new MainFrame {
+
 
     title = "Congestion Simulator"
 
@@ -25,7 +47,7 @@ object Main extends SimpleSwingApplication {
     maximumSize = new Dimension(width, height)
 
     // The (test-)simulation with default parameters (these should eventually be changeable
-    val simulation = new Simulation(width, height, 900, 500, 50, 1)
+    var simulation = new Simulation(spaceWidth, spaceHeight, roomWidth, roomHeight, 50, 15)
 
     // Background for the whole simulator
     val ground = new Panel {
@@ -42,7 +64,89 @@ object Main extends SimpleSwingApplication {
 
     }
 
-    contents = ground
+    // Buttons to control the flow of the simulation:
+    val startButton = new Button("START")
+    val pauseButton = new Button("PAUSE")
+    val stopButton = new Button("STOP")
+    val buttonBox = new BoxPanel(Orientation.Vertical) {
+      contents += startButton
+      contents += pauseButton
+      contents += stopButton
+    }
+
+    // Sliders to control the simulation:
+    val simulationSpeed = new Slider {
+      orientation = Orientation.Horizontal
+      min = minTimestepFreq
+      max = maxTimestepFreq
+      majorTickSpacing = 20
+      paintTicks = true
+
+      minimumSize = new Dimension(1000, 100)
+
+      val labelTable = new HashMap[Int, Label]()
+      labelTable += minTimestepFreq -> new Label("Timestep frequency")
+
+      labels = labelTable
+      paintLabels = true
+
+    }
+
+    val individualSpeed = new Slider {
+      orientation = Orientation.Horizontal
+      min = individualMinSpeed
+      max = individualMaxSpeed
+      majorTickSpacing = 1
+      paintTicks = true
+
+      minimumSize = new Dimension(1000, 100)
+
+      val labelTable = new HashMap[Int, Label]()
+      labelTable += min -> new Label("individual max speed")
+
+      labels = labelTable
+      paintLabels = true
+
+    }
+
+    val sliderBox = new BoxPanel(Orientation.Vertical) {
+      contents += simulationSpeed
+      contents += individualSpeed
+    }
+
+    val upperRow = new BoxPanel(Orientation.Horizontal)
+    upperRow.contents += ground
+    upperRow.contents += buttonBox
+
+    val wholeLayout = new BoxPanel(Orientation.Vertical)
+    wholeLayout.contents += upperRow
+    wholeLayout.contents += sliderBox
+
+    contents = wholeLayout
+
+    this.listenTo(startButton)
+    this.listenTo(pauseButton)
+    this.listenTo(stopButton)
+
+    this.reactions += {
+      case button: ButtonClicked => {
+        val buttonSrc = button.source
+        if (buttonSrc == startButton) {
+          running = true
+        }
+        else if (buttonSrc == pauseButton) {
+          running = false
+        }
+        else if (buttonSrc == stopButton) {
+          resetSimulation()
+        }
+      }
+    }
+
+
+
+
+
 
     // This event listener and swing timer allow periodic repetitive
     // activity in the event listening thread. The game is light enough
@@ -50,8 +154,10 @@ object Main extends SimpleSwingApplication {
 
     val listener = new ActionListener(){
       def actionPerformed(e : java.awt.event.ActionEvent) = {
-        simulation.run()
-        ground.repaint()
+        if (running) {
+          simulation.run()
+          ground.repaint() // OR SHOULD THIS BE "wholeLayout.repaint()"???
+        }
       }
     }
 
@@ -60,6 +166,14 @@ object Main extends SimpleSwingApplication {
     // This code therefore allows animation
     val timer = new javax.swing.Timer(20, listener) // t = 20
     timer.start()
+
+
+    def resetSimulation() = {
+      running = false
+      simulation = new Simulation(spaceWidth, spaceHeight, roomWidth, roomHeight, 50, 15)
+      ground.repaint()
+  }
+
   }
 
 
