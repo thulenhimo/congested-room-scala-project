@@ -43,3 +43,15 @@
 ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 14.4.2021
+
+- The last two weeks have been busy by a lot so I'll really have to level up my game for the next week! I've started on implementing some GUI - features to my Main.scala. I added couple sliders and buttons that allow
+  user to control the simulation by a tiny bit. I tried to implement the behaviour of separating to Individual.scala but it didn't work as wanted and I started to concentrate on the collision avoidance and braking!
+  I haven't been able to make them work yet but as I'm writing this I think I have a pretty good understanding of what I'll have to do! I'm also going to "repair" the wall-avoidande-feature since it looks clumsy.
+
+- Everything that's been implemented has been tested also but as I said I've been busy so there hasn't been much of testing right now..
+
+- There's been a lot of trouble with implementing the collision avoidance BUT I'm feeling pretty confident about what to do next! (I found out some pretty good sources from online) So worry not! I think I got this afterall ;)
+
+- Workload used during this time period: 10h (busy again apparently)
+
+- I think I'm behind of what I scheduled but as I said I'm feeling really confident on what to do next so I think this will turn out good afterall!
