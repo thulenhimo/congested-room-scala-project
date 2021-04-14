@@ -50,7 +50,7 @@
 
 - Everything that's been implemented has been tested also but as I said I've been busy so there hasn't been much of testing right now..
 
-- There's been a lot of trouble with implementing the collision avoidance BUT I'm feeling pretty confident about what to do next! (I found out some pretty good sources from online) So worry not! I think I got this afterall ;)
+- There's been a lot of trouble with implementing the collision avoidance BUT I'm feeling pretty confident about what to do next! (I found out some pretty good resources from online) So worry not! I think I got this afterall ;)
 
 - Workload used during this time period: 10h (busy again apparently)
 
