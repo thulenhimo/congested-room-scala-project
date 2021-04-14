@@ -44,10 +44,12 @@ case class Vector2D(x: Double, y: Double) {
 
   def angleDegrees = math.toDegrees(angle)
 
-// The companion object could be implented here but that doesn't seem necessary (for now)
+  // this is used mainly with position vectors... returns true if the other position is within the given radius
+  def isNear(otherPos: Vector2D, radius: Int): Boolean = (this - otherPos).length <= radius
 
 }
 
+// The companion object
 object Vector2D {
 
   def nullVector = Vector2D(0, 0)
@@ -57,5 +59,7 @@ object Vector2D {
     val y = Random.nextInt
     new Vector2D(x, y).truncate(maxLength)
   }
+
+
 
 }
