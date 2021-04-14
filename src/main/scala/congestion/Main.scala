@@ -5,7 +5,7 @@ import java.awt.{Color, ComponentOrientation, Graphics2D}
 import java.awt.event.ActionListener
 import javax.swing.UIManager
 import scala.collection.mutable.HashMap
-import scala.swing.event.ButtonClicked
+import scala.swing.event.{ButtonClicked, ValueChanged}
 import javax.swing.JSlider
 import scala.util.Random // this is here to test the animation with random steering forces
 
@@ -24,10 +24,15 @@ object Main extends SimpleSwingApplication {
   val roomHeight = 400
 
   // Defaults
+  val numberOfIndividuals = 10
   val individualMinSpeed = 1
-  val individualMaxSpeed = 100
-  val minTimestepFreq = 20 // ms
-  val maxTimestepFreq = 1000 // ms
+  val individualMaxSpeed = 50
+  val individualDefaultMaxSpeed = 5
+  val individualDefaultMaxForce = 100
+  val individualDefaultMass = 40
+  val minTimestepFreq = 5 // ms
+  val maxTimestepFreq = 500 // ms
+  private val defaultTimerSpeed = 20
 
   UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName)
 
@@ -47,7 +52,7 @@ object Main extends SimpleSwingApplication {
     maximumSize = new Dimension(width, height)
 
     // The (test-)simulation with default parameters (these should eventually be changeable
-    var simulation = new Simulation(spaceWidth, spaceHeight, roomWidth, roomHeight, 50, 15)
+    var simulation = new Simulation(spaceWidth, spaceHeight, roomWidth, roomHeight, 50, numberOfIndividuals, individualDefaultMaxSpeed, individualDefaultMaxForce, individualDefaultMass)
 
     // Background for the whole simulator
     val ground = new Panel {
@@ -79,7 +84,7 @@ object Main extends SimpleSwingApplication {
       orientation = Orientation.Horizontal
       min = minTimestepFreq
       max = maxTimestepFreq
-      majorTickSpacing = 20
+      majorTickSpacing = 5
       paintTicks = true
 
       minimumSize = new Dimension(1000, 100)
@@ -90,13 +95,15 @@ object Main extends SimpleSwingApplication {
       labels = labelTable
       paintLabels = true
 
+      value = defaultTimerSpeed
+
     }
 
     val individualSpeed = new Slider {
       orientation = Orientation.Horizontal
       min = individualMinSpeed
       max = individualMaxSpeed
-      majorTickSpacing = 1
+      majorTickSpacing = 10
       paintTicks = true
 
       minimumSize = new Dimension(1000, 100)
@@ -106,6 +113,8 @@ object Main extends SimpleSwingApplication {
 
       labels = labelTable
       paintLabels = true
+
+      value = individualDefaultMaxSpeed
 
     }
 
@@ -127,6 +136,8 @@ object Main extends SimpleSwingApplication {
     this.listenTo(startButton)
     this.listenTo(pauseButton)
     this.listenTo(stopButton)
+    this.listenTo(simulationSpeed)
+    this.listenTo(individualSpeed)
 
     this.reactions += {
       case button: ButtonClicked => {
@@ -141,6 +152,18 @@ object Main extends SimpleSwingApplication {
           resetSimulation()
         }
       }
+
+      case ValueChanged(src) => {
+        val slider = src.asInstanceOf[Slider]
+
+        if (slider == simulationSpeed) {
+          timer.setDelay(slider.value)
+        }
+        if (slider == individualSpeed) {
+          simulation.updateMaxSpeed(slider.value)
+        }
+      }
+
     }
 
 
@@ -164,13 +187,13 @@ object Main extends SimpleSwingApplication {
     // Timer sends ActionEvent to ActionListener every t ms,
     // when the individual moves forward and the screen is redrawn.
     // This code therefore allows animation
-    val timer = new javax.swing.Timer(20, listener) // t = 20
+    val timer = new javax.swing.Timer(defaultTimerSpeed, listener) // t = 20
     timer.start()
 
 
     def resetSimulation() = {
       running = false
-      simulation = new Simulation(spaceWidth, spaceHeight, roomWidth, roomHeight, 50, 15)
+      simulation = new Simulation(spaceWidth, spaceHeight, roomWidth, roomHeight, 50, numberOfIndividuals, individualSpeed.value, individualDefaultMaxForce, individualDefaultMass)
       ground.repaint()
   }
 
