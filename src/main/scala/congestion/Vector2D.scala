@@ -29,12 +29,11 @@ case class Vector2D(x: Double, y: Double) {
 
   def / (scale: Double): Vector2D = Vector2D(x / scale, y / scale)
 
-  // Returns a new normalized unit vector
 
+  // Returns a new normalized unit vector
   def normalize: Vector2D = Vector2D(this.x / this.length, this.y / this.length)
 
   // makes sure that the given vector's length won't exceed the given limit
-
   def truncate(maxLength: Double) = {
     if (this.length > maxLength)  // if true -> normalize the given vector and then scale it by maxLength (that's how the orientation is conserved!)
       this.normalize * maxLength
@@ -60,6 +59,13 @@ object Vector2D {
     new Vector2D(x, y).truncate(maxLength)
   }
 
+  // Todo: test this method!!!
+  // returns a sum vector of all the given vectors vecs
+  def sum(vecs: Vector2D*) = {
+    val xs = vecs.foldLeft(0.0)(_ + _.x)
+    val ys = vecs.foldLeft(0.0)(_ + _.y)
+    Vector2D(xs, ys)
+  }
 
 
 }
