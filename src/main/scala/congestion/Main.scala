@@ -28,7 +28,7 @@ object Main extends SimpleSwingApplication {
   val individualMinSpeed = 1
   val individualMaxSpeed = 50
   val individualDefaultMaxSpeed = 5
-  val individualDefaultMaxForce = 100
+  val individualDefaultMaxForce = 20
   val individualDefaultMass = 40
   val minTimestepFreq = 5 // ms
   val maxTimestepFreq = 500 // ms
@@ -90,12 +90,14 @@ object Main extends SimpleSwingApplication {
       minimumSize = new Dimension(1000, 100)
 
       val labelTable = new HashMap[Int, Label]()
-      labelTable += minTimestepFreq -> new Label("Timestep frequency")
+      labelTable += maxTimestepFreq -> new Label("Simulation speed")
 
       labels = labelTable
       paintLabels = true
 
       value = defaultTimerSpeed
+
+      peer.setInverted(true)
 
     }
 
