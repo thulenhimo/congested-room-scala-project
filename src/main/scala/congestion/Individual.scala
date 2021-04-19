@@ -38,7 +38,7 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
   }
 
   def seek(targetPos: Vector2D): Vector2D = {
-    val desiredVelocity =  (targetPos - this.position) * maxSpeed // if (this.position.length > targetPos.length) (this.position - targetPos).normalize * maxSpeed else (targetPos - this.position) * maxSpeed
+    val desiredVelocity =  (targetPos - this.position) * maxSpeed
     val steeringDirection = desiredVelocity - this.velocity
     steeringDirection
   }
@@ -64,7 +64,10 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
   def brakeWithForce(force: Int) = {
     val normalizedVelocity = this.velocity.normalize
     val braking = Vector2D.nullVector - (normalizedVelocity * force) // this is now a force vector to the opposite direction from the velocity.. its length is equal to the force
-    braking
+    if (this.velocity.length < 1)
+      braking * 0.1
+    else
+      braking
   }
 
   // counts the distance that it takes to an individual to stop
@@ -74,15 +77,15 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     this.velocity = Vector2D.nullVector
   }
 
-  def avoidWalls: Option[Vector2D] = {
+  def avoidWalls: Vector2D = {
     val extrapolatePos = this.position + (this.velocity.normalize * distanceToFullBrake) // with this individual can predict its future position and if it's going to collide with a wall
     if (!area.inBounds(extrapolatePos) && !this.goingToTarget3) {
       val correctorPoint = area.nearestWallPointWithOffset(extrapolatePos, 500)
       val steering = seek(correctorPoint) // return a steering force that seeks towards this corrector point to awoid wall
-      Some(steering)
+      steering
     }
     else
-      None
+      Vector2D.nullVector
   }
 
   // theres a bounding spehere around the pic of an individual.. this returns true if the sphere is out of the room
@@ -94,16 +97,16 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     // make sure that the individual cant't go through the wall... if it touches a wall it's pushed against it (by making its velocity's x or y component to one... depending on the wall "type")
     if (this.touchesWall && !this.goingToTarget3) {
       if ( boundingSpehere.exists( b => b.y >= area.lowerWallY) ) {
-        Vector2D(velocity.x, -1)
+        Vector2D(velocity.x, -0.2) * 0.9
       }
       else if ( boundingSpehere.exists( b => b.y <= area.upperWallY) ) {
-        Vector2D(velocity.x, 1)
+        Vector2D(velocity.x, 0.2) * 0.9
       }
       else if ( boundingSpehere.exists( b => b.x <= area.leftWallX) ) {
-        Vector2D(1, velocity.y)
+        Vector2D(0.2, velocity.y) * 0.9
       }
       else
-        Vector2D(-1, velocity.y)
+        Vector2D(-0.2, velocity.y) * 0.9
     }
     else
       velocity
@@ -112,42 +115,30 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
   // Look for other individuals that are within the given radius
   def scanForOthers(radius: Int) = area.individuals.getOrElse(Buffer[Individual]()).filter(x => math.abs((x.position - this.position).length) <= radius && x != this )
 
-  def separation: Option[Vector2D] = {
+  def separation: Vector2D = {
     val othersNear = scanForOthers(separationRadius)
     if (othersNear.nonEmpty) {
       val subs = othersNear.map( this.position - _.position ) // subtract the positions of our character and the nearby character
       val subsNormalized = subs.map(_.normalize)
       val weighted = subsNormalized.map( _ * (1.0 / separationRadius) )
-      Some(weighted.fold(Vector2D.nullVector)( _ + _ ))
+      weighted.fold(Vector2D.nullVector)( _ + _ ) * 0.5 //TODO: Kokeillaan tähän tällasta pehmennyskerrointa 0,5!!
     }
     else
-      None
+      Vector2D.nullVector
   }
 
-  def brakeWhenSomeoneInfront: Option[Vector2D] = { //TODO: tehään seuraavaks jarrutus kun joku eessä ks. http://www.red3d.com/cwr/steer/Doorway.html
+  def brakeWhenSomeoneInfront: Vector2D = { //TODO: tehään seuraavaks jarrutus kun joku eessä ks. http://www.red3d.com/cwr/steer/Doorway.html
     val others = area.individuals match {
       case Some(inds) => inds.filter( _ != this )
       case None => Buffer[Individual]()
     }
-    val slowingDistance = 100
-    //val futurePos = this.futurePosition((distanceToFullBrake + 40).round.toInt)
-    //val futurePos = this.futurePosition(slowingDistance)
+    val slowingDistance = 50
     val possibleCollisions = others.filter( i => i.position.isNear(this.position, slowingDistance) && this.otherIsInFront(i) && i.velocity.length < this.velocity.length ) // huomioidaan vain ne jotka on edessäpäin
     if (possibleCollisions.nonEmpty) {
-      val threatening = possibleCollisions.minBy( i => (i.position - this.position).length )
-
-      val offset = threatening.position - this.position
-      val distance = offset.length
-
-      val ramped_speed = this.velocity.length * (distance / slowingDistance)
-      val clippedSpeed = math.min(ramped_speed, this.velocity.length)
-      val desiredVelocity = this.velocity * (clippedSpeed / distance)
-      val steering = desiredVelocity
-
-      Some(brakeWithForce(steering.length.round.toInt))
+      brakeWithForce(this.maxForce)
     }
     else
-      None
+      Vector2D.nullVector
   }
 
   def futurePosition(distance: Int) = this.position + (this.velocity.normalize * distance)
@@ -155,28 +146,21 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
   def throughDoorway: Boolean = ???
 
   // return's true if other individual is in front of us... other is considered to be in front of us if the angle between the direction from this to other and this.velocity is within 20 degrees.
-  def otherIsInFront(other: Individual): Boolean = (this.velocity.angle - ( other.position - this.position ).angle).abs < 20
+  def otherIsInFront(other: Individual): Boolean = (this.velocity.angle - ( other.position - this.position ).angleDegrees).abs < 75
 
   // Do all the needed acts in individual's steering logic here! (For now, this means just the seeking/arrival function)
   def act() = {
-    //this.steer(this.seek(this.targetPoint.targetPos))
-    //this.steer(this.fullBraking())
-    // !!!prioritize collision avoidance!!!
-    val separationSteering = None //this.separation LETS NOT USE SEPARATION FOR NOW! SINCE IT SEEMS THAT IT DOESN'T WORK AS WANTED!!!
+    var separationSteering: Option[Vector2D] = None
     val brakeOnOthers = this.brakeWhenSomeoneInfront
     val wallAvoidSteering = this.avoidWalls
-    //val collisionSteering = if (wallAvoidSteering.isDefined) wallAvoidSteering else separationSteering // prioritize wall avoidance over separation!
-    val collisionSteering = if (brakeOnOthers.isDefined) brakeOnOthers else wallAvoidSteering
-    if (!goingToTarget3) {
-      this.steer( collisionSteering.getOrElse( this.seekAndArrive(this.targetPoint.targetPos)) ) // if there's no potential collitions seek towards the target --> FIRST USE SEEK AND ARRIVE TO ARRIVE TO THE DOOR AND ONLY AFTER THEN USE SEEK TO GET OUT FAST
+    // !!!prioritize wall collision avoidance over separation!!!
+    if (wallAvoidSteering.length == 0) {
+      separationSteering = Some(this.separation)
     }
-    else {
-      this.steer( collisionSteering.getOrElse( this.seekAndArrive(this.targetPoint.targetPos)) ) // if there's no potential collitions arrive towards the target (trgt 3)
-    }
-    //this.steer( collisionSteering.getOrElse( Vector2D.nullVector ) )
+    val seeking = seekAndArrive(this.targetPoint.targetPos)
+    val sumSteering = Vector2D.sum( brakeOnOthers, wallAvoidSteering, separationSteering.getOrElse(Vector2D.nullVector), seeking )
+    this.steer(sumSteering)
   }
-
-
 
 
   // Store the latest rotation here so it can be used again if needed
