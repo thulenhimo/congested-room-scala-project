@@ -1,0 +1,21 @@
+# - This is the default save that is loaded as default when starting a new simulation
+# - The file format is as follows
+#
+# # <comment>                 => lines starting with '#' are interpret as comments --> ignored
+# SPACESZ, <width>, <heigth>  => size of the space
+# ROOMSZ, <width>, <heigth>   => size of the room
+# DOORW, <width>              => width of the exit door
+# INDS, <num>                 => number of individuals
+# MAXS, <num>                 => max speed of an individual
+# MAXF, <num>                 => max force of an individual
+# MASS, <num>                 => mass of an individual
+#
+# - extra white spaces and both small/capital letters are allowed but any other exceptions may throw an exception
+
+SPACESZ, 900, 500
+ROOMSZ, 800, 400
+DOORW, 50
+INDS, 20
+MAXS, 5
+MAXF, 35
+MASS, 40
