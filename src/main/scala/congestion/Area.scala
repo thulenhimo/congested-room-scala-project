@@ -4,7 +4,7 @@ import java.awt.Graphics2D
 import scala.util.Random
 import scala.collection.mutable.Buffer
 
-class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
+class Area(val walls: Array[WallElement], var targetDoor: TargetPoint) {
 
   var individuals: Option[Buffer[Individual]] = None
 
@@ -37,6 +37,7 @@ class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
       }
       case _ => false
     }
+  }
 
   def throughDoorway(pos: Vector2D): Boolean = {
     val shouldBeDoorWall = walls.filter(_.isInstanceOf[RightWallDoor])
@@ -110,9 +111,15 @@ class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
   }*/
 
   // returns a random position (Vector2D) that's inside the room
-  def randomPos: Vector2D = {
-    val x = leftWallX.round.toInt + 10 + Random.nextInt(rightWallX.round.toInt - leftWallX.round.toInt - 9) // keep at least a distance of 10 from the walls!
-    val y = upperWallY.round.toInt + 10 + Random.nextInt(lowerWallY.round.toInt - upperWallY.round.toInt - 9)
+  def randomPos(offsetFromWall: Int): Vector2D = {
+    val xmax = rightWallX.round.toInt - leftWallX.round.toInt - offsetFromWall
+    val xmin = leftWallX.round.toInt + offsetFromWall
+    val xrand = Random.nextInt(xmax)
+    val ymax = lowerWallY.round.toInt - upperWallY.round.toInt - offsetFromWall
+    val ymin = upperWallY.round.toInt + offsetFromWall
+    val yrand = Random.nextInt(ymax)
+    val x = if ((leftWallX.round.toInt + xrand + offsetFromWall) <= (leftWallX.round.toInt + xmax)) leftWallX.round.toInt + xrand + offsetFromWall else leftWallX.round.toInt + xrand // keep a given distance from the walls!
+    val y = if ((upperWallY.round.toInt + yrand + offsetFromWall) <= (upperWallY.round.toInt + ymax)) upperWallY.round.toInt + yrand + offsetFromWall else upperWallY.round.toInt + yrand //Random.nextInt(lowerWallY.round.toInt - upperWallY.round.toInt - offsetFromWall)
     new Vector2D(x, y)
   }
 
