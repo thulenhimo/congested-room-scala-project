@@ -6,7 +6,7 @@ import java.io._
 
 class FileManager {
 
-  def saveSimulation(filepath: String, simulation: Simulation) = {
+  private def saveSimulation(filepath: String, simulation: Simulation) = { // Keep this private until it is implemented
     ???
   }
 
@@ -28,7 +28,7 @@ class FileManager {
         while (oneLine != null) {
           // read lines one by one here
           val csv = oneLine.filterNot(_.isWhitespace).toUpperCase().split(",")
-          if (csv.nonEmpty) {
+          if (csv.headOption.getOrElse("") != "") { // Don't know why csv.nonEmpty won't work here so that's why this odd kind of predicate
             val header = csv.head
 
             header match {
@@ -70,7 +70,7 @@ class FileManager {
                 if (speed.length != 1) {
                   throw new CorruptedSimulationFileException("Illegal max speed")
                 }
-                maxs = Some(maxs.head)
+                maxs = Some(speed.head)
               }
               case "MAXF" => {
                 // collect max force
@@ -88,8 +88,10 @@ class FileManager {
                 }
                 mass = Some(ms.head)
               }
-              case "#" => // comment --> ignore
-              case _ => throw new CorruptedSimulationFileException("Unknown data header in file: " + filepath)
+              case x => {
+                if (x.head != '#') // if not a comment throw exception
+                  throw new CorruptedSimulationFileException("Unknown data header in file: " + filepath)
+              }
             }
           }
 
@@ -97,7 +99,7 @@ class FileManager {
         }
 
         if (spacesz.isEmpty || roomsz.isEmpty || doorw.isEmpty || inds.isEmpty || maxs.isEmpty || maxf.isEmpty || mass.isEmpty) {
-          throw new CorruptedSimulationFileException("data missing")
+          throw new CorruptedSimulationFileException("data missing!")
         }
         val spaceW = spacesz.get._1
         val spaceH = spacesz.get._2
@@ -109,6 +111,17 @@ class FileManager {
         val maxForce = maxf.get
         val indivMass = mass.get
 
+        val values = Array(spaceW, spaceH, roomW, roomH, doorW, numOfInd, maxSpeed, maxForce, indivMass)
+        if (values.exists( _ < 0 ) ) {
+          throw new CorruptedSimulationFileException("Illegal value in file: " + filepath)
+        }
+
+        // *** FOR TESTING!
+        //if (spaceH > 0) {
+          //throw new CorruptedSimulationFileException("Testing!")
+        //}
+        // ***
+
         new Simulation(spaceW, spaceH, roomW, roomH, doorW, numOfInd, maxSpeed, maxForce, indivMass)
 
       } finally {
@@ -118,17 +131,20 @@ class FileManager {
     }
     catch {
       case notFoundException: FileNotFoundException => {
-        println("file not found")
-        // Maby throw forward and show a pop up window in GUI?
+        // throw forward and show a pop up window in GUI?
+        val corrupt = new CorruptedSimulationFileException("couldn't find file: " + filepath)
+        corrupt.initCause(notFoundException)
+        throw corrupt
       }
       case io: IOException => {
-        println("IO issue")
+        val corrupt = new CorruptedSimulationFileException("IO exception in file: " + filepath)
+        corrupt.initCause(io)
+        throw corrupt
       }
       case valueer: NumberFormatException => {
-        throw new CorruptedSimulationFileException("Illegal value in file: " + filepath)
-      }
-      case _: Exception => {
-        println("Unknown exception")
+        val corrupt = new CorruptedSimulationFileException("Illegal value in file: " + filepath)
+        corrupt.initCause(valueer)
+        throw corrupt
       }
     }
   }
