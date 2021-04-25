@@ -1,0 +1,9 @@
+# - extra white spaces and both small/capital letters are allowed but any other exceptions may throw an exception
+
+SPACESZ, 900, 500
+ROOMSZ, -100, 400
+DOORW, 50
+INDS, XX
+MAXS, 5
+MAXF, 35
+MASS, 40
