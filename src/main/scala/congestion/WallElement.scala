@@ -73,7 +73,7 @@ class RightWallDoor(oneTip: Vector2D, otherTip: Vector2D, width: Int, height: In
   }
 
   def betweenDoor(pos: Vector2D): Boolean = {
-    pos.y >= doorUpperEdge.y && pos.y <= doorLowerEdge.y && pos.x >= door.targetPos.x
+    pos.y >= doorUpperEdge.y && pos.y <= doorLowerEdge.y && pos.x >= this.oneTipPos.x && pos.x <= this.oneTipPos.x + width // >= door.targetPos.x
   }
 
 }
