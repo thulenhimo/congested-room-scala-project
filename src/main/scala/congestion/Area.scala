@@ -38,9 +38,17 @@ class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
       case _ => false
     }
 
+  def throughDoorway(pos: Vector2D): Boolean = {
+    val shouldBeDoorWall = walls.filter(_.isInstanceOf[RightWallDoor])
+    shouldBeDoorWall match {
+      case Array(w: RightWallDoor) => {
+        pos.x >= w.oneTipPos.x + w.width
+      }
+      case _ => false
+    }
   }
 
-  // returns true if given position "pos" is inside the room //Todo: This should later on allow one to be inbetween the exit door
+  // returns true if given position "pos" is inside the room... This allows one to be inbetween/through the exit door
   def inBounds(pos: Vector2D): Boolean = {
     pos.x > leftWallX && pos.x < rightWallX && pos.y > upperWallY && pos.y < lowerWallY || betweenDoorway(pos)
   }
@@ -69,7 +77,7 @@ class Area(val walls: Array[WallElement], var targetPoint: TargetPoint) {
       Vector2D(x, y - difference - offset)
     }
     else
-      targetPoint.targetPos // else return the targetpoint because this method was called for no reason
+      targetDoor.targetPos // else return the targetpoint because this method was called for no reason
   }
 
   /*def leftWall = walls.filter( _.isInstanceOf[LeftWall] )(0)

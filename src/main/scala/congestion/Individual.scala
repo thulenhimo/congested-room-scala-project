@@ -12,10 +12,12 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
                  var maxSpeed: Int, var targetPoint: TargetPoint/*, var orientation: Vector2D*/) {
   // orientation is Vector2D but making a subclass from vector2D for it _might_ come handy in some point
 
+  private var braking = Vector2D(0, 0)
+
   val pic = ImageIO.read(new File("src/main/resources/small_triangle_icon_centered.png")) // The image should be scaled somehow (also the mass of an individual could maby affect the scaling size?)
 
   // This bounding sphere comes useful in obstacle/collision avoidance --> represents a sphere bounded around the pic of an individual
-  private val sphereRadius = math.max(pic.getWidth, pic.getHeight) * 1/2 - 5
+  private val sphereRadius = math.max(pic.getWidth, pic.getHeight) * 1/2 - 10
   private def boundingSpehere = Array(Vector2D(position.x, position.y - sphereRadius), Vector2D(position.x + sphereRadius, position.y), Vector2D(position.x, position.y + sphereRadius), Vector2D(position.x - sphereRadius, position.y))
 
   // specifies a certain neighborhood for an individual when using separation method
@@ -35,6 +37,7 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     this.velocity = (velocity + acceleration).truncate(maxSpeed)
     this.velocity = wontGoThroughWall // make sure that won't go through wall
     this.position = position + velocity
+    this.wontOverlapWithOther() // make sure that won't overlap
   }
 
   def seek(targetPos: Vector2D): Vector2D = {
@@ -44,7 +47,7 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
   }
 
   def seekAndArrive(targetPos: Vector2D): Vector2D = {
-    val slowingDistance = 50
+    val slowingDistance = 100
     val targetOffset = targetPos - this.position
     val distance = targetOffset.length
     val ramped_speed = maxSpeed * (distance / slowingDistance)
@@ -66,6 +69,7 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     val braking = Vector2D.nullVector - (normalizedVelocity * force) // this is now a force vector to the opposite direction from the velocity.. its length is equal to the force
     if (this.velocity.length < 1)
       braking * 0.1
+      //Vector2D.nullVector // this way individual doesn't start to reverse (even tough this means that we cant't really fully stop)
     else
       braking
   }
@@ -90,23 +94,31 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
 
   // theres a bounding spehere around the pic of an individual.. this returns true if the sphere is out of the room
   def touchesWall = {
-    boundingSpehere.exists( !area.inBounds(_) )
+    boundingSpehere.exists( !area.inBounds(_) ) || (this.goingToTarget3 && boundingSpehere.exists( !area.betweenDoorway(_) ) && !this.throughDoorway )
   }
 
   def wontGoThroughWall = {
     // make sure that the individual cant't go through the wall... if it touches a wall it's pushed against it (by making its velocity's x or y component to one... depending on the wall "type")
     if (this.touchesWall && !this.goingToTarget3) {
       if ( boundingSpehere.exists( b => b.y >= area.lowerWallY) ) {
-        Vector2D(velocity.x, -0.2) * 0.9
+        Vector2D(velocity.x, -0.2) //* 0.9
       }
       else if ( boundingSpehere.exists( b => b.y <= area.upperWallY) ) {
-        Vector2D(velocity.x, 0.2) * 0.9
+        Vector2D(velocity.x, 0.2) //* 0.9
       }
       else if ( boundingSpehere.exists( b => b.x <= area.leftWallX) ) {
-        Vector2D(0.2, velocity.y) * 0.9
+        Vector2D(0.2, velocity.y) //* 0.9
       }
       else
-        Vector2D(-0.2, velocity.y) * 0.9
+        Vector2D(-0.2, velocity.y) //* 0.9
+    }
+    else if (this.goingToTarget3 && touchesWall && !this.throughDoorway) { // in this case the individual is touching the side of the doorstep so we have watch for that too!
+      if ( boundingSpehere.exists( _.y <= area.targetDoor.edgesPos.minBy(_.y).y - 5 ) ) {
+        Vector2D(velocity.x, 0.2)
+      }
+      else /*if ( boundingSpehere.exists( _.y >= area.targetDoor.edgesPos.maxBy(_.y).y ) )*/ {
+        Vector2D(velocity.x, -0.2)
+      }
     }
     else
       velocity
@@ -119,9 +131,10 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     val othersNear = scanForOthers(separationRadius)
     if (othersNear.nonEmpty) {
       val subs = othersNear.map( this.position - _.position ) // subtract the positions of our character and the nearby character
+      val distances = subs.map( _.length )
       val subsNormalized = subs.map(_.normalize)
-      val weighted = subsNormalized.map( _ * (1.0 / separationRadius) )
-      weighted.fold(Vector2D.nullVector)( _ + _ ) * 0.5 //TODO: Kokeillaan tähän tällasta pehmennyskerrointa 0,5!!
+      val weighted = subsNormalized.zip(distances).map(x => x._1 / x._2) // apply a weighting of 1/r
+      weighted.fold(Vector2D.nullVector)( _ + _ ) // * 0.5 //TODO: Kokeillaan tähän tällasta pehmennyskerrointa 0,5!!
     }
     else
       Vector2D.nullVector
@@ -143,12 +156,26 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
 
   def futurePosition(distance: Int) = this.position + (this.velocity.normalize * distance)
 
-  def throughDoorway: Boolean = ???
+  def throughDoorway: Boolean = area.throughDoorway(this.position)
 
-  // return's true if other individual is in front of us... other is considered to be in front of us if the angle between the direction from this to other and this.velocity is within 20 degrees.
+  // returns true if other individual is in front of us... other is considered to be in front of us if the angle between the direction from this to other and this.velocity is within 75 degrees.
   def otherIsInFront(other: Individual): Boolean = (this.velocity.angle - ( other.position - this.position ).angleDegrees).abs < 75
 
-  // Do all the needed acts in individual's steering logic here! (For now, this means just the seeking/arrival function)
+  // makes sure that the individuals don't overlap by changing the positions if needed
+  def wontOverlapWithOther() = {
+    val others = area.individuals.getOrElse(Buffer[Individual]()).filter( _ != this )
+    for (other <- others) {
+      val overlap = this.position - other.position
+      val distance = overlap.length
+      val sumOfsphereRadii = 2 * sphereRadius * 1.1
+      if (distance < sumOfsphereRadii) {
+        val overlapScaled = overlap * ((sumOfsphereRadii - distance) / distance)
+        this.position = this.position + overlapScaled
+      }
+    }
+  }
+
+  // Do all the needed acts in individual's steering logic here
   def act() = {
     var separationSteering: Option[Vector2D] = None
     val brakeOnOthers = this.brakeWhenSomeoneInfront
