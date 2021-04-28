@@ -81,35 +81,6 @@ class Area(val walls: Array[WallElement], var targetDoor: TargetPoint) {
       targetDoor.targetPos // else return the targetpoint because this method was called for no reason
   }
 
-  /*def leftWall = walls.filter( _.isInstanceOf[LeftWall] )(0)
-
-  def rightWall = walls.filter( _.isInstanceOf[RightWallDoor] )(0)
-
-  def topWall = walls.filter( _.isInstanceOf[TopWall] )(0)
-
-  def bottomWall = walls.filter( _.isInstanceOf[BottomWall] )(0)
-*/
-
-
-  /*
-  // Tää seinien kanssa pelleily nyt tosi kömpelöä!
-  def intersectsWithWall(extrapolatePos: Vector2D): WallElement = {
-    val x = extrapolatePos.x
-    val y = extrapolatePos.y
-    if (x <= leftWallX)
-      leftWall
-    else if (y <= upperWallY)
-      topWall
-    else if (y >= lowerWallY)
-      bottomWall
-    else
-      rightWall
-    //val sides = walls.filter( _.isVertical)
-    //val horizontals = walls.filter( _.isHorizontal )
-    // TODO tarvitaanko enää näitä??
-    //new TopWall(Vector2D.nullVector, Vector2D.nullVector, 1, 1)
-  }*/
-
   // returns a random position (Vector2D) that's inside the room
   def randomPos(offsetFromWall: Int): Vector2D = {
     val xmax = rightWallX.round.toInt - leftWallX.round.toInt - offsetFromWall

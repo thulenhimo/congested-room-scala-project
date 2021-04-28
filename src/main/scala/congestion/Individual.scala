@@ -1,6 +1,6 @@
 package congestion
 
-import java.awt.{Color, Graphics2D, Image}
+import java.awt.{ Graphics2D, Image}
 import javax.imageio.ImageIO
 import java.io.File
 import scala.collection.mutable.Buffer
@@ -12,7 +12,7 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
                  var maxSpeed: Int, var targetPoint: TargetPoint/*, var orientation: Vector2D*/) {
   // orientation is Vector2D but making a subclass from vector2D for it _might_ come handy in some point
 
-  private var braking = Vector2D(0, 0)
+ // private var braking = Vector2D(0, 0)
 
   val pic = ImageIO.read(new File("src/main/resources/small_triangle_icon_centered.png")) // The image should be scaled somehow (also the mass of an individual could maby affect the scaling size?)
 
@@ -28,16 +28,20 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
 
   var goingToTarget3 = false
 
-  def atTarget: Boolean = (this.position - this.targetPoint.targetPos).length <= targetOffset
+  def atTargetDoor: Boolean = (this.position - this.targetPoint.targetPos).length <= targetOffset
 
   // Steers the individual according to the given steering force -> this is bound to be called at every timestep taken
   def steer(steeringDirection: Vector2D) = {
     val finalForce = steeringDirection.truncate(maxForce) //make sure that the steering of an individual is within the limits
     val acceleration = finalForce / mass
     this.velocity = (velocity + acceleration).truncate(maxSpeed)
-    this.velocity = wontGoThroughWall // make sure that won't go through wall
+    //this.velocity = wontGoThroughWall // make sure that won't go through wall
     this.position = position + velocity
+    if (this.touchesWall) {
+      this.wontGoThroughWall()
+    } else {
     this.wontOverlapWithOther() // make sure that won't overlap
+    }
   }
 
   def seek(targetPos: Vector2D): Vector2D = {
@@ -97,31 +101,41 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     boundingSpehere.exists( !area.inBounds(_) ) || (this.goingToTarget3 && boundingSpehere.exists( !area.betweenDoorway(_) ) && !this.throughDoorway )
   }
 
-  def wontGoThroughWall = {
-    // make sure that the individual cant't go through the wall... if it touches a wall it's pushed against it (by making its velocity's x or y component to one... depending on the wall "type")
+  def wontGoThroughWall() = {
+    // make sure that the individual cant't go through the wall...
     if (this.touchesWall && !this.goingToTarget3) {
       if ( boundingSpehere.exists( b => b.y >= area.lowerWallY) ) {
-        Vector2D(velocity.x, -0.2) //* 0.9
+        //Vector2D(velocity.x, -0.2) //* 0.9
+        this.position = this.position + Vector2D(0, -0.5)
       }
       else if ( boundingSpehere.exists( b => b.y <= area.upperWallY) ) {
-        Vector2D(velocity.x, 0.2) //* 0.9
+        //Vector2D(velocity.x, 0.2) //* 0.9
+        this.position = this.position + Vector2D(0, 0.5)
       }
       else if ( boundingSpehere.exists( b => b.x <= area.leftWallX) ) {
-        Vector2D(0.2, velocity.y) //* 0.9
+        //Vector2D(0.2, velocity.y) //* 0.9
+        this.position = this.position + Vector2D(0.5, 0)
       }
-      else
-        Vector2D(-0.2, velocity.y) //* 0.9
+      else {
+        //Vector2D(-0.2, velocity.y) //* 0.9
+        this.position = this.position + Vector2D(-0.5, 0)
+      }
+      this.velocity = this.velocity * 0.95 // touching wall slows down speed
     }
     else if (this.goingToTarget3 && touchesWall && !this.throughDoorway) { // in this case the individual is touching the side of the doorstep so we have watch for that too!
       if ( boundingSpehere.exists( _.y <= area.targetDoor.edgesPos.minBy(_.y).y - 5 ) ) {
-        Vector2D(velocity.x, 0.2)
+        //Vector2D(velocity.x, 0.2)
+        this.position = this.position + Vector2D(0, 0.5)
+        this.velocity = this.velocity * 0.95 // touching wall slows down speed
       }
-      else /*if ( boundingSpehere.exists( _.y >= area.targetDoor.edgesPos.maxBy(_.y).y ) )*/ {
-        Vector2D(velocity.x, -0.2)
+      else if ( boundingSpehere.exists( _.y >= area.targetDoor.edgesPos.maxBy(_.y).y - 5 ) ) {
+        //Vector2D(velocity.x, -0.2)
+        this.position = this.position + Vector2D(0, -0.5)
+        this.velocity = this.velocity * 0.95 // touching wall slows down speed
       }
     }
-    else
-      velocity
+    //else
+      //velocity
   }
 
   // Look for other individuals that are within the given radius
@@ -167,12 +181,25 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     for (other <- others) {
       val overlap = this.position - other.position
       val distance = overlap.length
-      val sumOfsphereRadii = 2 * sphereRadius * 1.1
+      val sumOfsphereRadii = 2 * sphereRadius * 1.25 // add some margin with 1.1 scaling
       if (distance < sumOfsphereRadii) {
         val overlapScaled = overlap * ((sumOfsphereRadii - distance) / distance)
         this.position = this.position + overlapScaled
+        this.velocity = this.velocity * 0.99 // touching others slows down speed a tiny bit
       }
     }
+  }
+
+  def targetPointasedOnDoorWAndIndivPos(offsetFromWall: Int): TargetPoint = {
+    val halfDoorw = area.targetDoor.width / 2
+    val doory = area.targetDoor.targetPos.y
+    val doorx = area.targetDoor.targetPos.x
+    if (position.y < doory - halfDoorw + offsetFromWall)
+      new TargetPoint( Vector2D( doorx, doory - halfDoorw + offsetFromWall ), 1, true )
+    else if (position.y > doory + halfDoorw - offsetFromWall)
+      new TargetPoint( Vector2D( doorx, doory + halfDoorw - offsetFromWall ), 1, true )
+    else
+      new TargetPoint( Vector2D( doorx, position.y ), 1, true )
   }
 
   // Do all the needed acts in individual's steering logic here
@@ -240,11 +267,11 @@ class Individual(val area: Area, val mass: Double, var position: Vector2D, var v
     }
 
     // *FOR TESTING* this way we can see the extrapolated pos that the individual uses to avoid collisions... also represents individual's velocity (scaled)
-    val extrapolatePos = this.position + (this.velocity.normalize * distanceToFullBrake)
-    g.setColor(Color.magenta)
-    g.drawLine(this.position.x.round.toInt, this.position.y.round.toInt, extrapolatePos.x.round.toInt, extrapolatePos.y.round.toInt)
+    //val extrapolatePos = this.position + (this.velocity.normalize * distanceToFullBrake)
+    //g.setColor(Color.magenta)
+    //g.drawLine(this.position.x.round.toInt, this.position.y.round.toInt, extrapolatePos.x.round.toInt, extrapolatePos.y.round.toInt)
     //*FOR TESTING* --> Draw the four lines representing the bounding sphere
-    boundingSpehere.foreach( b => g.drawLine(this.position.x.round.toInt, this.position.y.round.toInt, b.x.round.toInt, b.y.round.toInt))
+    //boundingSpehere.foreach( b => g.drawLine(this.position.x.round.toInt, this.position.y.round.toInt, b.x.round.toInt, b.y.round.toInt))
 
 
     val rotation = rotationToDirection(this.velocity)

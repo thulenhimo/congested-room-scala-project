@@ -9,6 +9,7 @@ import javax.swing.UIManager
 import scala.collection.mutable.HashMap
 import scala.swing.event.{ButtonClicked, ValueChanged}
 import javax.swing.JSlider
+import scala.collection.mutable
 import scala.util.Random // this is here to test the animation with random steering forces
 
 // GUI for the simulation
@@ -38,7 +39,7 @@ object Main extends SimpleSwingApplication {
   val maxTimestepFreq = 500 // ms
   private val defaultTimerSpeed = 20
 
-  val defaultLoadFilePath = "src/main/scala/io/defaultSave.txt"
+  val defaultLoadFilePath = "./src/main/scala/io/defaultSave.txt"
 
   // With this we can load/save simulations
   val fileManager = new FileManager
@@ -83,7 +84,7 @@ object Main extends SimpleSwingApplication {
       // Buttons to control the flow of the simulation:
       val startButton = new Button("START")
       val pauseButton = new Button("PAUSE")
-      val stopButton = new Button("STOP")
+      val stopButton = new Button("RELOAD")
       val buttonBox = new BoxPanel(Orientation.Vertical) {
         contents += startButton
         contents += pauseButton
@@ -131,9 +132,28 @@ object Main extends SimpleSwingApplication {
 
       }
 
+      /*val doorPos = new Slider {
+        orientation = Orientation.Horizontal
+        min = simulation.roomBottomYCoord + simulation.doorW
+        max = simulation.roomBottomYCoord - simulation.doorW
+        majorTickSpacing = 1
+        paintTicks = true
+
+        minimumSize = new Dimension(1000, 100)
+
+        val labelTable = new mutable.HashMap[Int, Label]()
+        labelTable += min -> new Label("Position of the door")
+
+        labels = labelTable
+        paintLabels = true
+
+        value = simulation.doorPos.y.round.toInt
+      }*/
+
       val sliderBox = new BoxPanel(Orientation.Vertical) {
         contents += simulationSpeed
         contents += individualSpeed
+        //contents += doorPos
       }
 
       val upperRow = new BoxPanel(Orientation.Horizontal)
@@ -178,6 +198,7 @@ object Main extends SimpleSwingApplication {
       this.listenTo(stopButton)
       this.listenTo(simulationSpeed)
       this.listenTo(individualSpeed)
+      //this.listenTo(doorPos)
 
       this.reactions += {
         case button: ButtonClicked => {
@@ -202,6 +223,9 @@ object Main extends SimpleSwingApplication {
           if (slider == individualSpeed) {
             simulation.updateMaxSpeed(slider.value)
           }
+          /*if (slider == doorPos) {
+            simulation.updateTargetDoor( Vector2D(simulation.door.targetPos.x, slider.value) )
+          }*/
         }
 
       }

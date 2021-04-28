@@ -1,21 +1,23 @@
-# - This is the default save that is loaded as default when starting a new simulation
+# - This is the default save that is loaded by default when starting a new simulation
 # - The file format is as follows
 #
 # # <comment>                 => lines starting with '#' are interpret as comments --> ignored
-# SPACESZ, <width>, <heigth>  => size of the space
-# ROOMSZ, <width>, <heigth>   => size of the room
+# SPACESZ, <width>, <heigth>  => size of the space - THIS SHOULD NOT BE CHANGED (AT LEAST NOT BY LOT)
+# ROOMSZ, <width>, <heigth>   => size of the room - THIS SHOULD NOT BE CHANGED (AT LEAST NOT BY LOT)
 # DOORW, <width>              => width of the exit door
-# INDS, <num>                 => number of individuals
-# MAXS, <num>                 => max speed of an individual
+# INDS, <num>                 => number of individuals - THIS SHOULDN'T BE LARGER THAN 100 (LARGER VALUES CAN LEAD TO CRASH!)
+# MAXS, <num>                 => max speed of an individual - IF THIS IS TOO LARGE THE SIMULATION WON'T WORK AS INTENTED (INDIVIDUALS WILL MOVE SO FAST THEY CAN PENETRATE WALLS)
 # MAXF, <num>                 => max force of an individual
 # MASS, <num>                 => mass of an individual
 #
 # - extra white spaces and both small/capital letters are allowed but any other exceptions may throw an exception
+# !!! Notice that number of individiuals shoouldn't be too large or the simulation can't place them all to the room!!!
+#     --> can lead to infinite loop when starting simulation!
 
 SPACESZ, 900, 500
 ROOMSZ, 800, 400
-DOORW, 50
-INDS, 20
+DOORW, 65
+INDS, 30
 MAXS, 5
 MAXF, 35
 MASS, 40
